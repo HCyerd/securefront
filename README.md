@@ -1,14 +1,18 @@
-# Securefront
+# SecureFront — redesign
 
-Responsive Next.js website for Securefront, a Nairobi-based business consultancy focused on investigations, audits and assurance, and legal and regulatory support.
+A Next.js version of the approved SecureFront review website. The existing project dependencies and scripts are preserved.
 
 ## Run locally
-
 ```bash
-npm install
+npm ci
 npm run dev
 ```
+Open http://localhost:3000. Production check: `npm run build`.
 
-Open [http://localhost:3000](http://localhost:3000). Create a production build with `npm run build`, then serve it with `npm start`.
+## Deployment
+Apply these files to the **securefront-redesign** branch, not main. The redesigned homepage, styles, static assets, capability overview and frontend interactions are included. Vercel should detect Next.js; test the Preview Deployment before promoting to production.
 
-The contact links currently use `hello@securefront.co.ke` as a placeholder and should be updated if the firm uses a different address.
+## Contact and content
+Enquiries open a pre-filled mailto link to info@securefront.co.ke; there is no server-side collection. Confirm the email, telephone, office address, company description, service scope and proposed branding before public launch. The hero photograph is illustrative. No invented client testimonials or performance statistics are included.
+
+The main branch and live Vercel domain have not been modified by this package.
