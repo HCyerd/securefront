@@ -1,0 +1,23 @@
+import { notFound } from "next/navigation";
+import Inside from "../../inside";
+import { services, findService, articles } from "../../content";
+
+export function generateStaticParams() { return services.map(({slug}) => ({slug})); }
+export const dynamicParams = false;
+export async function generateMetadata({params}) {
+  const s = findService((await params).slug);
+  if (!s) return {};
+  return { title: s.title + " | SecureFront Kenya", description: s.description, alternates: {canonical: "/services/" + s.slug}, openGraph: {title: s.title + " | SecureFront Kenya", description: s.description, url: "/services/" + s.slug} };
+}
+export default async function ServicePage({params}) {
+  const s = findService((await params).slug);
+  if (!s) notFound();
+  const relevant = articles.filter(a => a.service === s.slug);
+  return <Inside label="SECUREFRONT SERVICES" title={s.title} description={s.description} interest={s.interest}>
+    <h2>Who we support</h2><p>{s.audience}</p>
+    <h2>How we can help</h2><ul>{s.items.map(item => <li key={item}>{item}</li>)}</ul>
+    <h2>Potential deliverables</h2><ul>{s.deliverables.map(item => <li key={item}>{item}</li>)}</ul>
+    <p className="inside-note">{s.note}</p>
+    {relevant.length > 0 && <><h2>Related insights</h2><ul>{relevant.map(a => <li key={a.slug}><a href={"/insights/"+a.slug}>{a.title}</a></li>)}</ul></>}
+  </Inside>;
+}
