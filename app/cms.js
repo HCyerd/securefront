@@ -50,7 +50,7 @@ export async function fetchDeliveryArticles({space,token,environment="master",fe
       next:{revalidate:60},
       signal:AbortSignal.timeout(7000),
     });
-    if (!response.ok) throw new Error("Contentful delivery failed");
+    if (!response.ok) { const error = new Error("Contentful delivery failed"); error.deliveryStatus = response.status; throw error; }
     const data=await response.json();
     if(!Array.isArray(data.items))throw new Error("Invalid Contentful response");
     results.push(...data.items.map(normalizeArticle).filter(Boolean));
@@ -72,10 +72,11 @@ export const getPublishedArticles=cache(async()=>{
   try{
     const records=await fetchDeliveryArticles({space,token,environment:process.env.CONTENTFUL_ENVIRONMENT||"master"});
     return mergeArticles(records);
-  }catch{
+  }catch(error){
     // Existing, published baseline content remains available during a CMS outage.
     // Do not log credentials or responses.
-    console.warn("SecureFront CMS delivery unavailable; serving baseline articles.");
+    const status = Number.isInteger(error?.deliveryStatus) ? "HTTP "+error.deliveryStatus : "request or response failure";
+    console.warn("SecureFront CMS delivery unavailable ("+status+"); serving baseline articles.");
     return mergeArticles([]);
   }
 });
