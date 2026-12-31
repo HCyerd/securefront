@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import Inside from "../../inside";
-import { services, findService, articles } from "../../content";
+import { services, findService } from "../../content";
+import { getPublishedArticles } from "../../cms";
 
 export function generateStaticParams() { return services.map(({slug}) => ({slug})); }
 export const dynamicParams = false;
+export const revalidate=60;
 export async function generateMetadata({params}) {
   const s = findService((await params).slug);
   if (!s) return {};
@@ -12,7 +14,7 @@ export async function generateMetadata({params}) {
 export default async function ServicePage({params}) {
   const s = findService((await params).slug);
   if (!s) notFound();
-  const relevant = articles.filter(a => a.service === s.slug);
+  const relevant = (await getPublishedArticles()).filter(a => a.service === s.slug);
   return <Inside label="SECUREFRONT SERVICES" title={s.title} description={s.description} interest={s.interest}>
     <h2>Who we support</h2><p>{s.audience}</p>
     <h2>How we can help</h2><ul>{s.items.map(item => <li key={item}>{item}</li>)}</ul>
