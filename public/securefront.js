@@ -1,5 +1,6 @@
 (() => {
 const services=[
+{title:'Brand Protection Services',group:'investigations',icon:'shield',desc:'Counterfeit risk, brand misuse and distribution-channel integrity.',items:['Brand protection readiness and risk assessments','Public-source monitoring and authorised channel verification','Documentation of suspected infringement','Evidence-based recommendations and client-led reporting support'],interest:'Brand Protection',href:'/services/brand-protection'},
 {title:'Financial Crime & AML/CFT',group:'investigations',icon:'chart',desc:'Fraud, asset tracing, forensic accounting and financial crime risk.',items:['Financial investigations and forensic accounting','Fraud risk assessments and compliance reviews','Asset tracing and proceeds-of-crime analysis within lawful mandates','AML/CFT frameworks and capacity building']},
 {title:'Corporate Investigations',group:'investigations',icon:'briefcase',desc:'Independent investigations of misconduct, procurement fraud and integrity concerns.',items:['Internal misconduct and whistleblower allegation reviews','Procurement and integrity investigations','Evidence assessment, interviews and reporting','Root-cause analysis and remediation recommendations']},
 {title:'Due Diligence & Integrity',group:'investigations',icon:'search',desc:'Risk-based background, business and third-party integrity assessments.',items:['Business and third-party due diligence','Background screening with appropriate authorisation','Beneficial ownership and public-source research','Integrity and reputational risk assessment']},
@@ -23,9 +24,11 @@ const serviceGrid=document.querySelector('#service-grid');
 const insightGrid=document.querySelector('#insight-grid');
 const dialog=document.querySelector('#detail-dialog');
 const interest=document.querySelector('#interest');
+const queryInterest = new URLSearchParams(window.location.search).get('interest');
+if (queryInterest && [...interest.options].some(option => option.value === queryInterest)) interest.value = queryInterest;
 function renderServices(filter='all'){
 serviceGrid.replaceChildren();
-services.forEach((s,i)=>{if(filter!=='all'&&s.group!==filter)return;const card=document.createElement('article');card.className='service-card';card.innerHTML='<svg aria-hidden="true" class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+icons[s.icon]+'</svg><h3>'+s.title+'</h3><p>'+s.desc+'</p><button class="detail-button" data-service="'+i+'">Explore capability <span>+</span></button>';serviceGrid.append(card);});
+services.forEach((s,i)=>{if(filter!=='all'&&s.group!==filter)return;const card=document.createElement('article');card.className='service-card';card.innerHTML='<svg aria-hidden="true" class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+icons[s.icon]+'</svg><h3>'+s.title+'</h3><p>'+s.desc+'</p>'+(s.href?'<a class="detail-button" href="'+s.href+'">Explore capability <span>+</span></a>':'<button class="detail-button" data-service="'+i+'">Explore capability <span>+</span></button>');serviceGrid.append(card);});
 document.querySelectorAll('.filter').forEach(b=>{const active=b.dataset.filter===filter;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
 }
 function showDetail(category,title,intro,body,selected){document.querySelector('#detail-category').textContent=category;document.querySelector('#detail-title').textContent=title;document.querySelector('#detail-intro').textContent=intro;document.querySelector('#detail-body').replaceChildren(...body);document.querySelector('#detail-cta').dataset.interest=selected||'General enquiry';dialog.showModal()}
@@ -35,7 +38,7 @@ renderServices();
 insights.forEach((s,i)=>{const card=document.createElement('article');card.className='insight-card';card.innerHTML='<div class="insight-art" aria-hidden="true"><span>'+s.symbol+'</span></div><div class="insight-content"><p class="tag">'+s.tag+'</p><h3>'+s.title+'</h3><p>'+s.desc+'</p><button class="detail-button" data-insight="'+i+'">Read perspective <span>+</span></button></div>';insightGrid.append(card)});
 document.addEventListener('click',e=>{
 const filter=e.target.closest('[data-filter], [data-filter-link]');if(filter)renderServices(filter.dataset.filter||filter.dataset.filterLink);
-const service=e.target.closest('[data-service]');if(service){const s=services[Number(service.dataset.service)];showDetail(groups[s.group],s.title,s.desc,[list(s.items),paragraph('Scope, deliverables and information-handling arrangements are agreed during an initial consultation.')],groupInterest[s.group]);}
+const service=e.target.closest('[data-service]');if(service){const s=services[Number(service.dataset.service)];showDetail(groups[s.group],s.title,s.desc,[list(s.items),paragraph('Scope, deliverables and information-handling arrangements are agreed during an initial consultation.')],s.interest||groupInterest[s.group]);}
 const insight=e.target.closest('[data-insight]');if(insight){const s=insights[Number(insight.dataset.insight)];showDetail(s.tag,s.title,s.desc,s.body.map(paragraph),'General enquiry');}
 const action=e.target.closest('[data-interest]');if(action){interest.value=action.dataset.interest;if(dialog.open)dialog.close();}
 if(e.target.closest('.dialog-close')||e.target===dialog)dialog.close();
