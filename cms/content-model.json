@@ -1,0 +1,17 @@
+{
+  "id": "securefrontArticle",
+  "name": "SecureFront Article",
+  "description": "Published articles and short professional insights for SecureFront.",
+  "displayField": "title",
+  "fields": [
+    {"id":"title","name":"Title","type":"Symbol","required":true,"localized":false,"validations":[{"size":{"max":200}}]},
+    {"id":"slug","name":"URL slug","type":"Symbol","required":true,"localized":false,"validations":[{"unique":true},{"regexp":{"pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$"}},{"size":{"max":100}}]},
+    {"id":"category","name":"Category","type":"Symbol","required":true,"localized":false,"validations":[{"size":{"max":100}}]},
+    {"id":"summary","name":"Short summary","type":"Text","required":true,"localized":false,"validations":[{"size":{"max":400}}]},
+    {"id":"body","name":"Article body","type":"Text","required":true,"localized":false,"validations":[{"size":{"max":30000}}]},
+    {"id":"author","name":"Author","type":"Symbol","required":true,"localized":false,"validations":[{"size":{"max":100}}]},
+    {"id":"publicationDate","name":"Publication date","type":"Date","required":true,"localized":false,"validations":[]},
+    {"id":"sourceLinks","name":"Sources (URLs)","type":"Array","required":false,"localized":false,"validations":[{"size":{"max":30}}],"items":{"type":"Symbol","validations":[]}},
+    {"id":"relatedService","name":"Related service","type":"Symbol","required":false,"localized":false,"validations":[{"in":["brand-protection","corporate-investigations","due-diligence","aml-cft-advisory","academy"]}]}
+  ]
+}

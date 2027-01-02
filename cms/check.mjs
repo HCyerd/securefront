@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import {normalizeArticle,fetchDeliveryArticles,mergeArticles,articleShareUrl} from "../app/cms.js";
+const data={fields:{slug:"example-article",title:"Test article",summary:"Summary",category:"Brand Protection",body:"First paragraph\n\nSecond paragraph",author:"SecureFront Insights",publicationDate:"2027-01-01",sourceLinks:["https://aca.go.ke/","javascript:alert(1)"],relatedService:"brand-protection"}};
+const article=normalizeArticle(data);
+assert.equal(article.slug,"example-article");
+assert.deepEqual(article.sourceLinks,[["aca.go.ke","https://aca.go.ke/"]]);
+assert.equal(article.interest,"Brand Protection");
+assert.equal(normalizeArticle({fields:{...data.fields,slug:"../invalid"}}),null);
+assert.equal(normalizeArticle({fields:{...data.fields,body:""}}),null);
+assert.equal(mergeArticles([]).length,3);
+assert.equal(mergeArticles([article]).length,4);
+assert(articleShareUrl(article).includes("https%3A%2F%2Fwww.securefront.co.ke%2Finsights%2Fexample-article"));
+const fakeFetch=async(url,options)=>{
+ assert.equal(url.hostname,"cdn.contentful.com");
+ assert.equal(url.searchParams.get("content_type"),"securefrontArticle");
+ assert.equal(options.headers.Authorization,"Bearer fake-token");
+ assert.equal(options.next.revalidate,60);
+ return {ok:true,json:async()=>({items:[data],total:1})};
+};
+const fetched = await fetchDeliveryArticles({space:"test",token:"fake-token",fetcher:fakeFetch});
+assert.equal(fetched.length,1);
+assert.equal(fetched[0].slug,"example-article");
+console.log("PASS published delivery, baseline merge, URL safety, invalid data and sharing");
